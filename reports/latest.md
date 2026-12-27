@@ -1,5 +1,5 @@
 # Latest scan
-Run at 2026-12-27 13:04 UTC
+Run at 2026-12-27 13:05 UTC
 
 | Application | Dependencies | Findings | P1 | P2 | P3 | P4 | KEV | Notification |
 |---|---|---|---|---|---|---|---|---|
