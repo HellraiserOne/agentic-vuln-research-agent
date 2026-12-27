@@ -9,7 +9,8 @@ import time
 
 import requests
 
-MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
+# Tried in order: if the first model is slow or unavailable, the whole research restarts on the next.
+MODELS = [os.getenv("GEMINI_MODEL") or "gemini-flash-latest", "gemini-flash-lite-latest"]
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
 MAX_TURNS = 6
 TOP_N = 5
@@ -50,17 +51,22 @@ def run_tool(name, args, by_id, kev):
     return {"error": "unknown tool"}
 
 
-def call_gemini(contents, api_key, force_submit=False):
+def call_gemini(contents, api_key, force_submit=False, model=MODELS[0]):
     body = {"systemInstruction": {"parts": [{"text": SYSTEM}]}, "contents": contents, "tools": TOOLS}
     if force_submit:
         body["toolConfig"] = {"functionCallingConfig": {
             "mode": "ANY", "allowedFunctionNames": ["submit_assessment"]}}
-    for attempt in range(4):
-        r = requests.post(URL.format(MODEL), json=body, timeout=90,
-                          headers={"x-goog-api-key": api_key})
-        if r.status_code not in (429, 500, 503) or attempt == 3:
+    for attempt in range(2):
+        try:
+            r = requests.post(URL.format(model), json=body, timeout=90,
+                              headers={"x-goog-api-key": api_key})
+        except (requests.Timeout, requests.ConnectionError):
+            if attempt:
+                raise
+            continue
+        if r.status_code not in (429, 500, 503) or attempt:
             break
-        time.sleep(20 * (attempt + 1))  # free-tier rate limit: back off and retry
+        time.sleep(30)  # free-tier rate limit: back off and retry
     if not r.ok:  # show Google's reason in the log, never the key
         print(f"warning: Gemini said: {r.text.replace(api_key, '***')[:400]}")
     r.raise_for_status()
@@ -86,12 +92,8 @@ def fallback(app, findings, reason):
     return {"summary": summary, "findings": {}, "mode": f"rule-based ({reason})", "trace": []}
 
 
-def assess(app, findings, kev, api_key=None, llm=call_gemini):
-    if not findings:
-        return fallback(app, findings, "nothing to research")
-    if not api_key:
-        return fallback(app, findings, "no GEMINI_API_KEY set")
-
+def research(app, findings, kev, api_key, llm, model):
+    """One complete agent loop on one model. Returns None if it never submits."""
     top = findings[:TOP_N]
     by_id = {f["id"]: f for f in top}
     brief = {"application": {k: app.get(k) for k in ("name", "description", "criticality", "internet_facing")},
@@ -99,28 +101,40 @@ def assess(app, findings, kev, api_key=None, llm=call_gemini):
              "top_findings": [{k: f[k] for k in ("id", "package", "priority", "score", "kev")} for f in top]}
     contents = [{"role": "user", "parts": [{"text": json.dumps(brief)}]}]
     trace = []
-    try:
-        for turn in range(MAX_TURNS):
-            reply = llm(contents, api_key, turn == MAX_TURNS - 1)
-            contents.append(reply)  # sent back unchanged (keeps thought signatures)
-            calls = [p["functionCall"] for p in reply.get("parts", []) if "functionCall" in p]
-            if not calls:
-                contents.append({"role": "user", "parts": [{"text": "Call submit_assessment now."}]})
-                continue
-            results = []
-            for call in calls:
-                args = call.get("args", {})
-                trace.append(f"{call['name']}({args.get('finding_id', '')})")
-                if call["name"] == "submit_assessment":
-                    result = validate(args, by_id)
-                    result.update(mode=f"AI research agent ({MODEL})", trace=trace)
-                    return result
-                response = {"name": call["name"], "response": run_tool(call["name"], args, by_id, kev)}
-                if "id" in call:
-                    response["id"] = call["id"]
-                results.append({"functionResponse": response})
-            contents.append({"role": "user", "parts": results})
-        return fallback(app, findings, "agent did not submit in time")
-    except (requests.RequestException, KeyError, IndexError) as err:
-        print(f"warning: LLM step failed: {err}")
-        return fallback(app, findings, "LLM call failed")
+    for turn in range(MAX_TURNS):
+        reply = llm(contents, api_key, turn == MAX_TURNS - 1, model)
+        contents.append(reply)  # sent back unchanged (keeps thought signatures)
+        calls = [p["functionCall"] for p in reply.get("parts", []) if "functionCall" in p]
+        if not calls:
+            contents.append({"role": "user", "parts": [{"text": "Call submit_assessment now."}]})
+            continue
+        results = []
+        for call in calls:
+            args = call.get("args", {})
+            trace.append(f"{call['name']}({args.get('finding_id', '')})")
+            if call["name"] == "submit_assessment":
+                result = validate(args, by_id)
+                result.update(mode=f"AI research agent ({model})", trace=trace)
+                return result
+            response = {"name": call["name"], "response": run_tool(call["name"], args, by_id, kev)}
+            if "id" in call:
+                response["id"] = call["id"]
+            results.append({"functionResponse": response})
+        contents.append({"role": "user", "parts": results})
+    return None
+
+
+def assess(app, findings, kev, api_key=None, llm=call_gemini):
+    if not findings:
+        return fallback(app, findings, "nothing to research")
+    if not api_key:
+        return fallback(app, findings, "no GEMINI_API_KEY set")
+    for model in MODELS:
+        try:
+            result = research(app, findings, kev, api_key, llm, model)
+            if result:
+                return result
+            print(f"warning: {model} did not submit in time")
+        except (requests.RequestException, KeyError, IndexError) as err:
+            print(f"warning: LLM step failed on {model}: {err}")
+    return fallback(app, findings, "LLM call failed")

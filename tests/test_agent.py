@@ -96,3 +96,13 @@ def test_report_neutralises_mentions_from_untrusted_text():
 def test_cvss_v4_vectors_are_scored():
     vector = "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
     assert scanner.cvss_score({"severity": [{"type": "CVSS_V4", "score": vector}]}) == 9.3
+
+
+def test_backup_model_is_used_when_the_first_one_fails():
+    def llm(contents, key, force, model):
+        if model == research_agent.MODELS[0]:
+            raise research_agent.requests.Timeout("slow")
+        args = {"executive_summary": "ok", "findings": []}
+        return {"role": "model", "parts": [{"functionCall": {"name": "submit_assessment", "args": args}}]}
+    result = research_agent.assess(APP, enriched(), {}, "key", llm=llm)
+    assert result["mode"] == f"AI research agent ({research_agent.MODELS[1]})"
