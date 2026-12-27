@@ -27,7 +27,7 @@ def run(inventory="inventory/apps.yaml", out="reports", dry_run=False):
     rows, sections = [], []
     for app, deps, findings in scans:
         risk.enrich(findings, app, kev, epss)
-        assessment = research_agent.assess(app, findings, kev, os.getenv("GEMINI_API_KEY"))
+        assessment = research_agent.assess(app, findings, kev, os.getenv("GEMINI_API_KEY", "").strip())
         body = report.render(app, findings, assessment)
         try:
             status = notify.notify(app, findings, body, dry_run)

@@ -61,6 +61,8 @@ def call_gemini(contents, api_key, force_submit=False):
         if r.status_code not in (429, 500, 503) or attempt == 3:
             break
         time.sleep(20 * (attempt + 1))  # free-tier rate limit: back off and retry
+    if not r.ok:  # show Google's reason in the log, never the key
+        print(f"warning: Gemini said: {r.text.replace(api_key, '***')[:400]}")
     r.raise_for_status()
     return r.json()["candidates"][0]["content"]
 
