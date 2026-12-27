@@ -56,6 +56,8 @@ The model is given a goal and three tools (`get_advisory`, `check_exploitation`,
 
 - Priority and deadlines are computed by code. The LLM cannot change them.
 - Findings the model invents are dropped.
+- The model cannot submit until it has read the advisory for each finding it was given.
+- The upgrade version is calculated by code across all findings for a package.
 - Advisory text is treated as untrusted data (prompt-injection defence). The model has no tool that sends or changes anything.
 - Mentions in advisory and AI text are neutralised.
 - Without an API key, or if the model fails, the run continues with rule-based reports.

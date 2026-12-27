@@ -2,6 +2,8 @@
 import hashlib
 import re
 
+from . import risk
+
 MAX_ROWS = 30
 
 
@@ -12,7 +14,7 @@ def clean(text):
 
 def fingerprint(findings):
     """Changes only when the set of findings or a priority changes, so owners are not spammed."""
-    key = ",".join(sorted(f"{f['package']}:{f['id']}:{f['priority']}" for f in findings))
+    key = "v2," + ",".join(sorted(f"{f['package']}:{f['id']}:{f['priority']}" for f in findings))
     return hashlib.sha256(key.encode()).hexdigest()[:16]
 
 
@@ -39,6 +41,12 @@ def render(app, findings, assessment):
             fx=clean(", ".join(f["fixed"]) or "no fix published"), d=f["sla_days"]))
     if len(findings) > MAX_ROWS:
         lines.append(f"\n_{len(findings) - MAX_ROWS} lower-ranked findings are not shown._")
+    if findings:
+        lines += ["", "### Upgrade plan", "Calculated from all findings, not only the ones researched.", ""]
+        for package, item in risk.upgrade_plan(findings).items():
+            target = f"upgrade to **{clean(item['upgrade_to'])}** or later" if item["upgrade_to"] else "no fixed version"
+            gap = f" (no fix published for: {clean(', '.join(item['no_fix']))})" if item["no_fix"] else ""
+            lines.append(f"- {clean(package)} {clean(item['installed'])}: {target}{gap}")
     if assessment["findings"]:
         lines += ["", "### Agent research notes"]
         for fid, note in assessment["findings"].items():

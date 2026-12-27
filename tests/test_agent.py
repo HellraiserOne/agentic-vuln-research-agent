@@ -60,6 +60,23 @@ def test_agent_calls_tools_and_rejects_invented_findings():
     assert result["trace"] == ["get_advisory(CVE-2000-0001)", "submit_assessment()"]
 
 
+def test_agent_cannot_submit_before_reading_the_advisory():
+    def call(name, **args):
+        return {"role": "model", "parts": [{"functionCall": {"name": name, "args": args}}]}
+    submit = call("submit_assessment", executive_summary="s",
+                  findings=[{"finding_id": "CVE-2000-0001", "impact": "i", "remediation": "r"}])
+    replies = [submit, call("get_advisory", finding_id="CVE-2000-0001"), submit]
+    result = research_agent.assess(APP, enriched(), {}, "key", llm=lambda *a: replies.pop(0))
+    assert not replies and list(result["findings"]) == ["CVE-2000-0001"]
+
+
+def test_upgrade_plan_covers_every_finding():
+    findings = [finding(version="2.14.1", fixed=["2.12.2", "2.15.0"]),
+                finding(version="2.14.1", fixed=["2.25.4"]),
+                finding(version="2.14.1", fixed=["2.17.0", "3.0.0"])]
+    assert risk.upgrade_plan(findings)["thing"]["upgrade_to"] == "2.25.4"
+
+
 def test_runs_without_api_key():
     assert research_agent.assess(APP, enriched(), {})["mode"].startswith("rule-based")
 
