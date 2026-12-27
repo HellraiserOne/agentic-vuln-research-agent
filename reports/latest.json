@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-27 13:05 UTC",
+  "run_at": "2026-12-27 13:16 UTC",
   "applications": [
     {
       "app": "payments-api",
@@ -10,7 +10,7 @@
       "P3": 5,
       "P4": 0,
       "kev": 0,
-      "mode": "rule-based (no GEMINI_API_KEY set)",
+      "mode": "rule-based (LLM call failed)",
       "notification": "unchanged"
     },
     {
@@ -22,7 +22,7 @@
       "P3": 31,
       "P4": 0,
       "kev": 0,
-      "mode": "rule-based (no GEMINI_API_KEY set)",
+      "mode": "rule-based (LLM call failed)",
       "notification": "unchanged"
     },
     {
@@ -34,7 +34,7 @@
       "P3": 0,
       "P4": 4,
       "kev": 2,
-      "mode": "rule-based (no GEMINI_API_KEY set)",
+      "mode": "rule-based (LLM call failed)",
       "notification": "unchanged"
     }
   ]

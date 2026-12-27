@@ -1,5 +1,5 @@
 # Latest scan
-Run at 2026-12-27 13:05 UTC
+Run at 2026-12-27 13:16 UTC
 
 | Application | Dependencies | Findings | P1 | P2 | P3 | P4 | KEV | Notification |
 |---|---|---|---|---|---|---|---|---|
@@ -25,7 +25,7 @@ payments-api has 8 known vulnerabilities; 3 are P1/P2 and 0 are listed by CISA a
 | P3 | 47 | [CVE-2026-25645](https://osv.dev/vulnerability/GHSA-gc5v-m9x4-r6x2) | requests 2.19.0 | 5.5 | 0% | no | 2.33.0 | 30 days |
 | P3 | 42 | [CVE-2026-27205](https://osv.dev/vulnerability/GHSA-68rp-wp8r-4726) | flask 1.0 | 4.3 | 0% | no | 3.1.3 | 30 days |
 
-_Analysis mode: rule-based (no GEMINI_API_KEY set). Priorities are calculated by fixed rules. Check AI-written notes against the linked advisory before acting._
+_Analysis mode: rule-based (LLM call failed). Priorities are calculated by fixed rules. Check AI-written notes against the linked advisory before acting._
 
 ---
 
@@ -69,7 +69,7 @@ customer-portal has 33 known vulnerabilities; 2 are P1/P2 and 0 are listed by CI
 
 _3 lower-ranked findings are not shown._
 
-_Analysis mode: rule-based (no GEMINI_API_KEY set). Priorities are calculated by fixed rules. Check AI-written notes against the linked advisory before acting._
+_Analysis mode: rule-based (LLM call failed). Priorities are calculated by fixed rules. Check AI-written notes against the linked advisory before acting._
 
 ---
 
@@ -89,4 +89,4 @@ order-service has 8 known vulnerabilities; 4 are P1/P2 and 2 are listed by CISA 
 | P4 | 31 | [CVE-2025-68161](https://osv.dev/vulnerability/GHSA-vc5p-v9hr-52mj) | org.apache.logging.log4j:log4j-core 2.14.1 | 6.3 | 1% | no | 2.25.3 | 90 days |
 | P4 | 31 | [CVE-2026-34477](https://osv.dev/vulnerability/GHSA-6hg6-v5c8-fphq) | org.apache.logging.log4j:log4j-core 2.14.1 | 6.3 | 1% | no | 2.25.4 | 90 days |
 
-_Analysis mode: rule-based (no GEMINI_API_KEY set). Priorities are calculated by fixed rules. Check AI-written notes against the linked advisory before acting._
+_Analysis mode: rule-based (LLM call failed). Priorities are calculated by fixed rules. Check AI-written notes against the linked advisory before acting._
