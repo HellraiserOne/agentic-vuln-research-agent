@@ -1,4 +1,4 @@
-"""Step 3 - LLM research agent (Gemini function calling).
+"""Step 3 - LLM research agent (tool calling on Groq or Google Gemini).
 
 The model decides which findings to investigate and which tools to call, then
 submits a plain-language assessment. It cannot change priorities or versions.
@@ -12,8 +12,10 @@ import requests
 # Tried in order: if the first model is slow or unavailable, the whole research restarts on the next.
 MODELS = [os.getenv("GEMINI_MODEL") or "gemini-flash-latest", "gemini-flash-lite-latest"]
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MODELS = [os.getenv("GROQ_MODEL") or "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
 MAX_TURNS = 6
-TOP_N = 5
+TOP_N = 3  # keeps each run within free-tier token limits
 
 SYSTEM = """You are a vulnerability research agent writing for an application owner.
 Investigate the most urgent findings with the tools, then call submit_assessment once.
@@ -44,7 +46,7 @@ def run_tool(name, args, by_id, kev):
         return {"error": "unknown finding_id"}
     if name == "get_advisory":
         return {"package": f["package"], "installed": f["version"], "cvss": f["cvss"],
-                "summary": f["summary"], "details": f["details"], "fixed_versions": f["fixed"]}
+                "summary": f["summary"], "details": f["details"][:700], "fixed_versions": f["fixed"]}
     if name == "check_exploitation":
         entry = next((kev[c] for c in f["cves"] if c in kev), None)
         return {"in_cisa_kev": f["kev"], "epss_probability": f["epss"], "kev_entry": entry}
@@ -71,6 +73,70 @@ def call_gemini(contents, api_key, force_submit=False, model=MODELS[0]):
         print(f"warning: Gemini said: {r.text.replace(api_key, '***')[:400]}")
     r.raise_for_status()
     return r.json()["candidates"][0]["content"]
+
+
+def json_schema(schema):
+    """Gemini writes types as STRING/OBJECT; the OpenAI-style API wants lower case."""
+    if isinstance(schema, dict):
+        return {k: v.lower() if k == "type" and isinstance(v, str) else json_schema(v)
+                for k, v in schema.items()}
+    return schema
+
+
+def to_messages(contents):
+    """Convert the conversation held in Gemini's shape into chat messages."""
+    messages = [{"role": "system", "content": SYSTEM}]
+    for turn in contents:
+        calls = []
+        for part in turn.get("parts", []):
+            if "functionCall" in part:
+                c = part["functionCall"]
+                calls.append({"id": c["id"], "type": "function", "function": {
+                    "name": c["name"], "arguments": json.dumps(c.get("args", {}))}})
+            elif "functionResponse" in part:
+                r = part["functionResponse"]
+                messages.append({"role": "tool", "tool_call_id": r["id"],
+                                 "content": json.dumps(r["response"])})
+            elif "text" in part:
+                role = "assistant" if turn["role"] == "model" else "user"
+                messages.append({"role": role, "content": part["text"]})
+        if calls:
+            messages.append({"role": "assistant", "tool_calls": calls})
+    return messages
+
+
+def call_groq(contents, api_key, force_submit=False, model=GROQ_MODELS[0]):
+    body = {"model": model, "messages": to_messages(contents), "reasoning_effort": "low",
+            "max_completion_tokens": 2000,
+            "tools": [{"type": "function", "function": {**t, "parameters": json_schema(t["parameters"])}}
+                      for t in TOOLS[0]["functionDeclarations"]],
+            "tool_choice": {"type": "function", "function": {"name": "submit_assessment"}}
+            if force_submit else "auto"}
+    for attempt in range(5):
+        r = requests.post(GROQ_URL, json=body, timeout=90,
+                          headers={"Authorization": f"Bearer {api_key}"})
+        if r.status_code not in (429, 500, 503) or attempt == 4:
+            break
+        # The free tier has a per-minute token limit: wait as long as Groq asks.
+        time.sleep(min(float(r.headers.get("retry-after") or 30), 70) + 1)
+    if not r.ok:
+        print(f"warning: Groq said: {r.text.replace(api_key, '***')[:400]}")
+    r.raise_for_status()
+    message = r.json()["choices"][0]["message"]
+    parts = [{"functionCall": {"id": c["id"], "name": c["function"]["name"],
+                               "args": json.loads(c["function"]["arguments"] or "{}")}}
+             for c in message.get("tool_calls") or []]
+    if not parts:
+        parts = [{"text": message.get("content") or ""}]
+    return {"role": "model", "parts": parts}
+
+
+def provider():
+    """Pick the model service from whichever key is configured. Groq wins if both are."""
+    groq = os.getenv("GROQ_API_KEY", "").strip()
+    if groq:
+        return {"api_key": groq, "llm": call_groq, "models": GROQ_MODELS}
+    return {"api_key": os.getenv("GEMINI_API_KEY", "").strip(), "llm": call_gemini, "models": MODELS}
 
 
 def validate(assessment, by_id):
@@ -124,17 +190,17 @@ def research(app, findings, kev, api_key, llm, model):
     return None
 
 
-def assess(app, findings, kev, api_key=None, llm=call_gemini):
+def assess(app, findings, kev, api_key=None, llm=call_gemini, models=MODELS):
     if not findings:
         return fallback(app, findings, "nothing to research")
     if not api_key:
-        return fallback(app, findings, "no GEMINI_API_KEY set")
-    for model in MODELS:
+        return fallback(app, findings, "no LLM API key set")
+    for model in models:
         try:
             result = research(app, findings, kev, api_key, llm, model)
             if result:
                 return result
             print(f"warning: {model} did not submit in time")
-        except (requests.RequestException, KeyError, IndexError) as err:
+        except (requests.RequestException, KeyError, IndexError, ValueError) as err:
             print(f"warning: LLM step failed on {model}: {err}")
     return fallback(app, findings, "LLM call failed")

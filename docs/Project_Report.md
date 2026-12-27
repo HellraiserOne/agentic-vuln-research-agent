@@ -16,13 +16,13 @@ Application owners (receive notifications) and the security team (maintains the 
 | GitHub Actions | scheduler and runtime | free for public repositories, no server |
 | OSV, CISA KEV, EPSS | facts | public, no API key |
 | Rule-based scoring | priority | repeatable and auditable |
-| Gemini with function calling | research and explanation | turns advisories into application-specific advice |
+| LLM with tool calling (Groq or Gemini) | research and explanation | turns advisories into application-specific advice |
 | GitHub Issues, email, Telegram | notification | ownership and tracking |
 
 **Key decision:** the LLM explains risk but does not decide it. A wrong or manipulated model answer cannot downgrade a finding.
 
 ## Agent loop
-1. The model receives the application context and its top 5 findings.
+1. The model receives the application context and its top 3 findings.
 2. It calls `get_advisory` or `check_exploitation` as it sees fit.
 3. It calls `submit_assessment`. On the last of 6 turns this call is forced.
 4. Code validates the answer and drops unknown finding IDs.

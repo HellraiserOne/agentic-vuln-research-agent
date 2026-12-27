@@ -14,7 +14,7 @@ flowchart LR
     O --> E[Enrich and score]
     K[(CISA KEV)] --> E
     P[(FIRST EPSS)] --> E
-    E --> A[Research agent<br/>Gemini + tools]
+    E --> A[Research agent<br/>LLM + tools]
     A --> N[Notify owner<br/>Issue, email, Telegram]
     A --> R[reports/latest.md]
 ```
@@ -71,8 +71,8 @@ The model is given a goal and three tools (`get_advisory`, `check_exploitation`,
 
 ## Setup (works from a phone browser)
 
-1. **Gemini key (optional, enables the AI notes):** create a free key at https://aistudio.google.com/apikey
-2. In this repo: **Settings > Secrets and variables > Actions > New repository secret**, name `GEMINI_API_KEY`.
+1. **Model key (enables the AI notes):** create a free key at https://console.groq.com/keys (Groq), or use a Google Gemini key.
+2. In this repo: **Settings > Secrets and variables > Actions > New repository secret**, name `GROQ_API_KEY` (or `GEMINI_API_KEY`). If both exist, Groq is used.
 3. **Actions > Vulnerability scan > Run workflow.**
 
 It then runs daily at about 08:00 IST.
@@ -100,7 +100,7 @@ docs/           project report
 ```powershell
 pip install -r requirements.txt pytest
 python -m pytest -q
-$env:GEMINI_API_KEY = "<your key>"
+$env:GROQ_API_KEY = "<your key>"
 python -m agent.main --dry-run
 ```
 
@@ -108,6 +108,6 @@ python -m agent.main --dry-run
 
 - Covers application dependencies (pinned `requirements.txt`, direct `package.json` and `pom.xml` entries). It does not scan hosts, networks, containers or transitive dependencies.
 - "Continuous" means scheduled daily and on every change, not real time.
-- The research agent looks at the top 5 findings per application.
+- The research agent looks at the top 3 findings per application.
 - AI-written notes can be wrong; check the linked advisory.
 - Issues in a public repository are public. Use a private repository for real systems.

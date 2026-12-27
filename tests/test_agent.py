@@ -106,3 +106,17 @@ def test_backup_model_is_used_when_the_first_one_fails():
         return {"role": "model", "parts": [{"functionCall": {"name": "submit_assessment", "args": args}}]}
     result = research_agent.assess(APP, enriched(), {}, "key", llm=llm)
     assert result["mode"] == f"AI research agent ({research_agent.MODELS[1]})"
+
+
+def test_conversation_is_converted_for_groq():
+    contents = [{"role": "user", "parts": [{"text": "brief"}]},
+                {"role": "model", "parts": [{"functionCall": {"id": "c1", "name": "get_advisory", "args": {}}}]},
+                {"role": "user", "parts": [{"functionResponse": {"id": "c1", "name": "get_advisory", "response": {}}}]}]
+    assert [m["role"] for m in research_agent.to_messages(contents)] == ["system", "user", "assistant", "tool"]
+    assert research_agent.json_schema({"type": "OBJECT"}) == {"type": "object"}
+
+
+def test_groq_is_preferred_when_its_key_is_set(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "g")
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    assert research_agent.provider()["llm"] is research_agent.call_groq
