@@ -14,7 +14,7 @@ def clean(text):
 
 def fingerprint(findings):
     """Changes only when the set of findings or a priority changes, so owners are not spammed."""
-    key = "v2," + ",".join(sorted(f"{f['package']}:{f['id']}:{f['priority']}" for f in findings))
+    key = "v3," + ",".join(sorted(f"{f['package']}:{f['id']}:{f['priority']}" for f in findings))
     return hashlib.sha256(key.encode()).hexdigest()[:16]
 
 

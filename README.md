@@ -111,5 +111,6 @@ python -m agent.main --dry-run
 - Covers application dependencies (pinned `requirements.txt`, direct `package.json` and `pom.xml` entries). It does not scan hosts, networks, containers or transitive dependencies.
 - "Continuous" means scheduled daily and on every change, not real time.
 - The research agent looks at the top 3 findings per application.
+- No reachability analysis: a listed vulnerability may not be exploitable in the way the application uses the library.
 - AI-written notes can be wrong; check the linked advisory.
 - Issues in a public repository are public. Use a private repository for real systems.
