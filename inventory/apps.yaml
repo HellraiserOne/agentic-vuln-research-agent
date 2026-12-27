@@ -1,0 +1,24 @@
+# Application inventory: what to scan, who owns it, and how much it matters.
+# criticality: critical | high | medium | low
+# manifest: a file in this repo, or an https URL to a raw manifest in another public repo.
+applications:
+  - name: payments-api
+    owner: HellraiserOne
+    criticality: critical
+    internet_facing: true
+    description: Takes card payments from the public website.
+    manifest: demo_apps/payments-api/requirements.txt
+
+  - name: customer-portal
+    owner: HellraiserOne
+    criticality: high
+    internet_facing: true
+    description: Self-service portal where customers sign in.
+    manifest: demo_apps/customer-portal/package.json
+
+  - name: order-service
+    owner: HellraiserOne
+    criticality: medium
+    internet_facing: false
+    description: Internal Java service that processes orders.
+    manifest: demo_apps/order-service/pom.xml

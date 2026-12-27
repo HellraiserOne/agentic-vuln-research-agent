@@ -1,0 +1,50 @@
+name: Vulnerability scan
+
+on:
+  schedule:
+    - cron: "30 2 * * *"   # 08:00 IST every day
+  workflow_dispatch:        # "Run workflow" button
+  push:
+    branches: [main]
+    paths: ["agent/**", "inventory/**", "demo_apps/**", ".github/workflows/scan.yml"]
+
+permissions:
+  contents: write   # save reports/latest.md
+  issues: write     # notify owners
+
+concurrency:
+  group: vuln-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+      - name: Make sure the notification label exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh label create vuln-agent --color B60205 --description "Raised by the research agent" --force
+      - name: Run the agent
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m agent.main
+      - name: Save the report to the repository
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "vuln-agent"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports
+          git diff --cached --quiet || (git commit -m "chore: update scan report" && git pull --rebase && git push)
