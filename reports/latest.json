@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-27 13:34 UTC",
+  "run_at": "2026-12-27 13:41 UTC",
   "applications": [
     {
       "app": "payments-api",
@@ -10,8 +10,8 @@
       "P3": 5,
       "P4": 0,
       "kev": 0,
-      "mode": "rule-based (LLM call failed)",
-      "notification": "unchanged"
+      "mode": "AI research agent (openai/gpt-oss-120b)",
+      "notification": "updated"
     },
     {
       "app": "customer-portal",
@@ -22,8 +22,8 @@
       "P3": 31,
       "P4": 0,
       "kev": 0,
-      "mode": "rule-based (LLM call failed)",
-      "notification": "unchanged"
+      "mode": "AI research agent (openai/gpt-oss-120b)",
+      "notification": "updated"
     },
     {
       "app": "order-service",
@@ -34,8 +34,8 @@
       "P3": 0,
       "P4": 4,
       "kev": 2,
-      "mode": "rule-based (LLM call failed)",
-      "notification": "unchanged"
+      "mode": "AI research agent (openai/gpt-oss-120b)",
+      "notification": "updated"
     }
   ]
 }

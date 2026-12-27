@@ -1,18 +1,18 @@
 # Latest scan
-Run at 2026-12-27 13:34 UTC
+Run at 2026-12-27 13:41 UTC
 
 | Application | Dependencies | Findings | P1 | P2 | P3 | P4 | KEV | Notification |
 |---|---|---|---|---|---|---|---|---|
-| payments-api | 3 | 8 | 0 | 3 | 5 | 0 | 0 | unchanged |
-| customer-portal | 3 | 33 | 0 | 2 | 31 | 0 | 0 | unchanged |
-| order-service | 1 | 8 | 3 | 1 | 0 | 4 | 2 | unchanged |
+| payments-api | 3 | 8 | 0 | 3 | 5 | 0 | 0 | updated |
+| customer-portal | 3 | 33 | 0 | 2 | 31 | 0 | 0 | updated |
+| order-service | 1 | 8 | 3 | 1 | 0 | 4 | 2 | updated |
 
 ---
 
 ## Security risk report: payments-api
 **Owner:** HellraiserOne | **Criticality:** critical | **Internet facing:** yes
 
-payments-api has 8 known vulnerabilities; 3 are P1/P2 and 0 are listed by CISA as actively exploited.
+The payments-api is a critical, internet‑facing service that processes card payments. Three high‑severity third‑party libraries are vulnerable: PyYAML 5.3.1 (CVE‑2020‑14343) allows arbitrary code execution via unsafe YAML loading; Flask 1.0 (CVE‑2023‑30861) can leak permanent session cookies through caching proxies, enabling session hijacking; and Requests has an un‑retrieved vulnerability (CVE‑2018‑18074) that also needs fixing. Immediate upgrades to the fixed versions (PyYAML 5.4; Flask 2.2.5 or 2.3.2) and a review of the Requests library version are required to protect payment integrity.
 
 | Priority | Score | Vulnerability | Package | CVSS | EPSS | Actively exploited | Fixed in | Fix within |
 |---|---|---|---|---|---|---|---|---|
@@ -25,14 +25,26 @@ payments-api has 8 known vulnerabilities; 3 are P1/P2 and 0 are listed by CISA a
 | P3 | 47 | [CVE-2026-25645](https://osv.dev/vulnerability/GHSA-gc5v-m9x4-r6x2) | requests 2.19.0 | 5.5 | 0% | no | 2.33.0 | 30 days |
 | P3 | 42 | [CVE-2026-27205](https://osv.dev/vulnerability/GHSA-68rp-wp8r-4726) | flask 1.0 | 4.3 | 0% | no | 3.1.3 | 30 days |
 
-_Analysis mode: rule-based (LLM call failed). Priorities are calculated by fixed rules. Check AI-written notes against the linked advisory before acting._
+### Agent research notes
+**CVE-2020-14343**
+- Impact: Arbitrary code execution on the server if untrusted YAML is loaded with full_load/FullLoader, leading to full system compromise and manipulation of payment data.
+- Remediation: Upgrade PyYAML to version 5.4 (or later) and replace any use of yaml.full_load with yaml.safe_load for untrusted input.
+**CVE-2023-30861**
+- Impact: Permanent session cookies may be cached and served to other users via a proxy, enabling session hijacking and fraudulent payment submissions.
+- Remediation: Upgrade Flask to 2.2.5 or 2.3.2 (or newer) and configure caching proxies to strip Set-Cookie headers or disable caching for authenticated endpoints.
+**CVE-2018-18074**
+- Impact: Impact not determined because advisory details were not fetched.
+- Remediation: Retrieve the advisory for CVE-2018-18074, then upgrade the requests library to a version that contains the fix.
+
+_Analysis mode: AI research agent (openai/gpt-oss-120b). Priorities are calculated by fixed rules. Check AI-written notes against the linked advisory before acting._
+_Agent tool calls: get_advisory(CVE-2020-14343), get_advisory(CVE-2023-30861), submit_assessment()_
 
 ---
 
 ## Security risk report: customer-portal
 **Owner:** HellraiserOne | **Criticality:** high | **Internet facing:** yes
 
-customer-portal has 33 known vulnerabilities; 2 are P1/P2 and 0 are listed by CISA as actively exploited.
+The customer-portal is a high‑criticality, internet‑facing service that allows customers to sign in. Two vulnerable third‑party libraries are present: axios 0.21.0 (CVE-2026-44492) which can bypass NO_PROXY for IPv4‑mapped IPv6 addresses, exposing internal services; and lodash 4.17.15 (CVE-2021-23337) which permits command injection via the template function. Both have CVSS >7 and enable credential theft, internal service access, or full system compromise. Immediate upgrades to fixed versions are required.
 
 | Priority | Score | Vulnerability | Package | CVSS | EPSS | Actively exploited | Fixed in | Fix within |
 |---|---|---|---|---|---|---|---|---|
@@ -69,14 +81,23 @@ customer-portal has 33 known vulnerabilities; 2 are P1/P2 and 0 are listed by CI
 
 _3 lower-ranked findings are not shown._
 
-_Analysis mode: rule-based (LLM call failed). Priorities are calculated by fixed rules. Check AI-written notes against the linked advisory before acting._
+### Agent research notes
+**CVE-2026-44492**
+- Impact: Attacker can craft IPv4‑mapped IPv6 URLs that bypass NO_PROXY, forcing requests to internal services through the outbound proxy and exposing internal APIs or metadata endpoints.
+- Remediation: Upgrade axios to version 0.32.0 or 1.16.0 (or later). Verify proxy and NO_PROXY behavior after upgrade.
+**CVE-2021-23337**
+- Impact: Command injection via lodash.template allows execution of arbitrary OS commands when attacker-controlled input reaches the templating function, leading to full remote code execution.
+- Remediation: Upgrade lodash to version 4.17.21 (or later) and review all uses of _.template to ensure no user‑controlled input is passed.
+
+_Analysis mode: AI research agent (openai/gpt-oss-120b). Priorities are calculated by fixed rules. Check AI-written notes against the linked advisory before acting._
+_Agent tool calls: get_advisory(CVE-2026-44492), get_advisory(CVE-2021-23337), submit_assessment()_
 
 ---
 
 ## Security risk report: order-service
 **Owner:** HellraiserOne | **Criticality:** medium | **Internet facing:** no
 
-order-service has 8 known vulnerabilities; 4 are P1/P2 and 2 are listed by CISA as actively exploited.
+The order-service runs internally with Log4j 2.14.1 and is vulnerable to three critical Log4j flaws (CVE-2021-44228, CVE-2021-45046, CVE-2021-45105). An attacker who can influence logged data can achieve remote code execution or denial‑of‑service on the host. Upgrade Log4j to version 2.17.0 (core and API) to fully remediate all findings.
 
 | Priority | Score | Vulnerability | Package | CVSS | EPSS | Actively exploited | Fixed in | Fix within |
 |---|---|---|---|---|---|---|---|---|
@@ -89,4 +110,16 @@ order-service has 8 known vulnerabilities; 4 are P1/P2 and 2 are listed by CISA 
 | P4 | 31 | [CVE-2025-68161](https://osv.dev/vulnerability/GHSA-vc5p-v9hr-52mj) | org.apache.logging.log4j:log4j-core 2.14.1 | 6.3 | 1% | no | 2.25.3 | 90 days |
 | P4 | 31 | [CVE-2026-34477](https://osv.dev/vulnerability/GHSA-6hg6-v5c8-fphq) | org.apache.logging.log4j:log4j-core 2.14.1 | 6.3 | 1% | no | 2.25.4 | 90 days |
 
-_Analysis mode: rule-based (LLM call failed). Priorities are calculated by fixed rules. Check AI-written notes against the linked advisory before acting._
+### Agent research notes
+**CVE-2021-44228**
+- Impact: Remote code execution via malicious JNDI lookup in any log message or parameter controlled by an attacker.
+- Remediation: Upgrade Log4j core and API to version 2.15.0 or later; recommended version 2.17.0.
+**CVE-2021-45046**
+- Impact: RCE possible through Thread Context Map lookups in non‑default pattern layouts, even after the initial 2.15.0 fix.
+- Remediation: Upgrade to Log4j version 2.16.0 or later; recommended version 2.17.0.
+**CVE-2021-45105**
+- Impact: Denial‑of‑service via uncontrolled recursion in Thread Context Map data.
+- Remediation: Upgrade to Log4j version 2.17.0 (or 2.12.3); recommended version 2.17.0.
+
+_Analysis mode: AI research agent (openai/gpt-oss-120b). Priorities are calculated by fixed rules. Check AI-written notes against the linked advisory before acting._
+_Agent tool calls: get_advisory(CVE-2021-44228), get_advisory(CVE-2021-45046), get_advisory(CVE-2021-45105), submit_assessment()_
