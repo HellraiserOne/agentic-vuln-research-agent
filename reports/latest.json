@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-27 13:02 UTC",
+  "run_at": "2026-12-27 13:04 UTC",
   "applications": [
     {
       "app": "payments-api",
@@ -11,7 +11,7 @@
       "P4": 0,
       "kev": 0,
       "mode": "rule-based (no GEMINI_API_KEY set)",
-      "notification": "created"
+      "notification": "unchanged"
     },
     {
       "app": "customer-portal",
@@ -23,7 +23,7 @@
       "P4": 0,
       "kev": 0,
       "mode": "rule-based (no GEMINI_API_KEY set)",
-      "notification": "created"
+      "notification": "unchanged"
     },
     {
       "app": "order-service",
@@ -35,7 +35,7 @@
       "P4": 4,
       "kev": 2,
       "mode": "rule-based (no GEMINI_API_KEY set)",
-      "notification": "created"
+      "notification": "unchanged"
     }
   ]
 }

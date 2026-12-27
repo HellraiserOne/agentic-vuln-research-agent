@@ -1,11 +1,11 @@
 # Latest scan
-Run at 2026-12-27 13:02 UTC
+Run at 2026-12-27 13:04 UTC
 
 | Application | Dependencies | Findings | P1 | P2 | P3 | P4 | KEV | Notification |
 |---|---|---|---|---|---|---|---|---|
-| payments-api | 3 | 8 | 0 | 3 | 5 | 0 | 0 | created |
-| customer-portal | 3 | 33 | 0 | 2 | 31 | 0 | 0 | created |
-| order-service | 1 | 8 | 3 | 1 | 0 | 4 | 2 | created |
+| payments-api | 3 | 8 | 0 | 3 | 5 | 0 | 0 | unchanged |
+| customer-portal | 3 | 33 | 0 | 2 | 31 | 0 | 0 | unchanged |
+| order-service | 1 | 8 | 3 | 1 | 0 | 4 | 2 | unchanged |
 
 ---
 
