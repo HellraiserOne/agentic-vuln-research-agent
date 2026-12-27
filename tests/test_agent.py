@@ -81,9 +81,11 @@ def test_owner_is_notified_once_until_something_changes():
     findings = enriched()
     assert notify.sync_issue(APP, findings, "body", api) == "created"
     assert notify.sync_issue(APP, findings, "body", api) == "unchanged"
+    assert notify.sync_issue(APP, findings, "### Agent research notes", api) == "updated"
+    assert notify.sync_issue(APP, findings, "body", api) == "unchanged"
     assert notify.sync_issue(APP, enriched(kev={"CVE-2000-0001": {}}, epss={}) + [finding(id="X", priority="P4")], "b", api) == "updated"
     assert notify.sync_issue(APP, [], "", api) == "closed"
-    assert len(comments) == 2
+    assert len(comments) == 3
 
 
 def test_report_neutralises_mentions_from_untrusted_text():

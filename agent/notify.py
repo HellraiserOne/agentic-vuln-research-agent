@@ -45,12 +45,14 @@ def sync_issue(app, findings, body, api=github_api):
         api("POST", "/issues", json={"title": report.title(app, findings), "body": full,
                                      "labels": [LABEL], "assignees": [app["owner"]]})
         return "created"
-    if fp in existing["body"]:
+    notes = "### Agent research notes"
+    gained_notes = notes in body and notes not in existing["body"]
+    if fp in existing["body"] and not gained_notes:
         return "unchanged"
     api("PATCH", f"/issues/{existing['number']}",
         json={"title": report.title(app, findings), "body": full})
     api("POST", f"/issues/{existing['number']}/comments",
-        json={"body": f"@{app['owner']} the findings or priorities changed. The report above is updated."})
+        json={"body": f"@{app['owner']} the report above has been updated (new findings, priorities or research notes)."})
     return "updated"
 
 
