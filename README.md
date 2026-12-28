@@ -31,6 +31,14 @@ flowchart LR
 - Repository **Issues** tab: the owner notifications
 - Repository **Actions** tab: every run and its logs
 
+## Screenshots
+
+Captured from the GitHub Android app.
+
+| Scan runs (GitHub Actions) | Owner notifications (GitHub Issues) |
+|---|---|
+| <img src="docs/screenshots/workflow-runs.jpg" width="320" alt="Successful vulnerability scan runs"> | <img src="docs/screenshots/owner-issues.jpg" width="320" alt="One security issue per application"> |
+
 ## Risk model
 
 | Part | Points | Source |
