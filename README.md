@@ -39,6 +39,10 @@ Captured from the GitHub Android app.
 |---|---|
 | <img src="docs/screenshots/workflow-runs.jpg" width="320" alt="Successful vulnerability scan runs"> | <img src="docs/screenshots/owner-issues.jpg" width="320" alt="One security issue per application"> |
 
+**Agent research notes and tool calls (order-service)**
+
+<img src="docs/screenshots/agent-research-notes.jpg" width="420" alt="Upgrade plan, agent research notes and tool calls in the order-service issue">
+
 ## Risk model
 
 | Part | Points | Source |
