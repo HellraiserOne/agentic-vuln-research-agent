@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-27 13:45 UTC",
+  "run_at": "2026-12-28 10:08 UTC",
   "applications": [
     {
       "app": "payments-api",
@@ -11,7 +11,7 @@
       "P4": 0,
       "kev": 0,
       "mode": "AI research agent (openai/gpt-oss-120b)",
-      "notification": "updated"
+      "notification": "unchanged"
     },
     {
       "app": "customer-portal",
@@ -23,7 +23,7 @@
       "P4": 0,
       "kev": 0,
       "mode": "AI research agent (openai/gpt-oss-120b)",
-      "notification": "updated"
+      "notification": "unchanged"
     },
     {
       "app": "order-service",
@@ -35,7 +35,7 @@
       "P4": 4,
       "kev": 2,
       "mode": "AI research agent (openai/gpt-oss-120b)",
-      "notification": "updated"
+      "notification": "unchanged"
     }
   ]
 }
