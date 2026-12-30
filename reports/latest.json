@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-29 09:52 UTC",
+  "run_at": "2026-12-30 09:42 UTC",
   "applications": [
     {
       "app": "payments-api",
@@ -10,7 +10,7 @@
       "P3": 5,
       "P4": 0,
       "kev": 0,
-      "mode": "AI research agent (openai/gpt-oss-120b)",
+      "mode": "rule-based (LLM call failed)",
       "notification": "unchanged"
     },
     {
